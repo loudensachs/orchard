@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 APP=build/Orchard.app
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp Resources/Orchard.icns "$APP/Contents/Resources/"
 swiftc -O -swift-version 5 Sources/*.swift -o "$APP/Contents/MacOS/Orchard" -framework Cocoa -framework ApplicationServices -framework SwiftUI -framework UniformTypeIdentifiers
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -15,6 +16,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <dict>
   <key>CFBundleIdentifier</key><string>com.loudensachs.orchard</string>
   <key>CFBundleName</key><string>Orchard</string>
+  <key>CFBundleIconFile</key><string>Orchard.icns</string>
   <key>CFBundleExecutable</key><string>Orchard</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.3</string>
