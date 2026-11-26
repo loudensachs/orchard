@@ -50,8 +50,9 @@ struct EditorView: View {
                 .frame(width: 280)
             Divider()
             VStack(spacing: 0) {
-                if !trusted { PermissionBanner() }
-                if let i = store.items.firstIndex(where: { $0.id == selection }) {
+                if prefs.showPermissions { PermissionsView(prefs: prefs) }
+                else if !trusted { PermissionBanner() }
+                if prefs.showPermissions { EmptyView() } else if let i = store.items.firstIndex(where: { $0.id == selection }) {
                     ItemDetail(item: $store.items[i], onDelete: { delete(store.items[i].id) })
                         .id(store.items[i].id)
                 } else {
@@ -248,6 +249,7 @@ struct OrchardSettings: View {
             }
             .toggleStyle(.switch)
             .controlSize(.small)
+            Button("Permissions…") { prefs.showPermissions = true }
             Divider()
             HStack {
                 Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
@@ -546,6 +548,43 @@ struct EmptyDetail: View {
             .padding(.top, 6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct PermissionsView: View {
+    @ObservedObject var prefs: Prefs
+    @State private var trusted = AXIsProcessTrusted()
+    private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack {
+                Text("Permissions").font(.title2.bold())
+                Spacer()
+                Button("Done") { prefs.showPermissions = false }
+            }
+            Toggle("Show permission warning in Apple menu", isOn: $prefs.showPermissionWarning)
+                .toggleStyle(.switch)
+            Divider()
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("Accessibility").font(.headline)
+                    Text("Lets Orchard read and customize the Apple menu.").foregroundStyle(.secondary)
+                }
+                Spacer()
+                Label(trusted ? "Granted" : "Not granted", systemImage: trusted ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .foregroundStyle(trusted ? .green : .orange)
+            }
+            Button("Grant Accessibility Access") {
+                let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+                _ = AXIsProcessTrustedWithOptions(options)
+                NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+            }.disabled(trusted)
+            Spacer()
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onReceive(tick) { _ in trusted = AXIsProcessTrusted() }
     }
 }
 

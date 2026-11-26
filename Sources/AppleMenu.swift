@@ -401,6 +401,11 @@ final class AppleMenu: NSObject, NSMenuDelegate {
             }
             if let last = group.last, last.isSeparatorItem { group.removeLast() }
         }
+        if Prefs.shared.showPermissionWarning && !AXIsProcessTrusted() {
+            let warning = NSMenuItem(title: "⚠ Accessibility access needed…", action: #selector(openPermissions), keyEquivalent: "")
+            warning.target = self
+            group.append(warning)
+        }
         // Always offer the editor, so Orchard can be reached from where it lives.
         let edit = NSMenuItem(title: "Settings…", action: #selector(openEditor), keyEquivalent: "")
         edit.target = self
@@ -431,6 +436,11 @@ final class AppleMenu: NSObject, NSMenuDelegate {
             if index == menu.items.count { menu.addItem(.separator()) } else { group.append(.separator()) }
             for (o, it) in group.enumerated() { menu.insertItem(it, at: min(index + o, menu.items.count)) }
         }
+    }
+
+    @objc private func openPermissions() {
+        Prefs.shared.showPermissions = true
+        EditorWindow.shared.show()
     }
 
     @objc private func quitOrchard() {

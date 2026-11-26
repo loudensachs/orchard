@@ -17,6 +17,8 @@ final class Prefs: ObservableObject {
     @Published var systemIcons = d.object(forKey: "systemIcons") as? Bool ?? false { didSet { d.set(systemIcons, forKey: "systemIcons") } }
     /// Replace the real menu when it opens without a click (hovering over from File, keyboard, ...).
     @Published var takeOverHover = d.object(forKey: "takeOverHover") as? Bool ?? true { didSet { d.set(takeOverHover, forKey: "takeOverHover") } }
+    @Published var showPermissionWarning = d.object(forKey: "showPermissionWarning") as? Bool ?? true { didSet { d.set(showPermissionWarning, forKey: "showPermissionWarning") } }
+    @Published var showPermissions = false
     private var rebuild: AnyCancellable?
     init() {
         // Any setting change (icons, placement, on/off) rebuilds the ready-made menu.
